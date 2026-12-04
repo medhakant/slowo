@@ -1,0 +1,14 @@
+services:
+  slowo:
+    build: .
+    container_name: slowo
+    restart: unless-stopped
+    ports:
+      - "8080:8000"
+    environment:
+      - DB_PATH=/data/vocab.db
+    volumes:
+      - slowo_data:/data
+
+volumes:
+  slowo_data:

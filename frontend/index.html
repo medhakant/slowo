@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <title>Słowo — Polish Vocabulary Trainer (A1–B2)</title>
+  <meta name="description" content="Expand your Polish vocabulary from A1 to B2 with mobile-first spaced repetition quizzes, fill-in-the-blanks, and synonym drills." />
+  <meta name="theme-color" content="#C82333" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header (hidden during active quiz) -->
+    <header class="top-bar" id="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">Sł</span>
+        <div>
+          <h1 class="brand-title">Słowo</h1>
+          <span class="brand-sub">Polski A1–B2</span>
+        </div>
+      </div>
+      <div class="top-bar-actions">
+        <div class="streak-chip" id="header-streak" title="Daily streak">
+          <span class="streak-flame" aria-hidden="true">🔥</span>
+          <span id="streak-count">0</span>
+        </div>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Switch theme">
+          <span id="theme-icon">◐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content" id="main-content">
+      <!-- TAB 1: PRACTICE HOME -->
+      <section class="view active" id="view-practice" aria-label="Practice">
+        <!-- Daily Goal Hero Card -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <div class="hero-copy">
+              <p class="eyebrow">Daily Workout</p>
+              <h2 class="hero-heading" id="hero-heading">Ready to sharpen your Polish?</h2>
+              <p class="hero-meta" id="hero-meta">Loading your review queue…</p>
+            </div>
+            <div class="goal-ring-wrap" aria-label="Daily goal progress">
+              <svg class="goal-ring" viewBox="0 0 80 80">
+                <circle class="goal-ring-bg" cx="40" cy="40" r="34" />
+                <circle class="goal-ring-fill" id="goal-ring-fill" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+              </svg>
+              <div class="goal-ring-text">
+                <span id="today-count">0</span>/<span id="daily-goal-label">15</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stats-row">
+            <div class="mini-stat">
+              <span class="mini-stat-val" id="stat-due">0</span>
+              <span class="mini-stat-lbl">Due now</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-val" id="stat-mastered">0</span>
+              <span class="mini-stat-lbl">Mastered</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-val" id="stat-xp">0</span>
+              <span class="mini-stat-lbl">Total XP</span>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-lg" id="btn-start-quiz" type="button">
+            Start Quiz
+          </button>
+          <button class="btn-secondary btn-weak hidden" id="btn-drill-weak" type="button">
+            Drill <span id="weak-btn-count">0</span> Tricky Words
+          </button>
+        </div>
+
+        <!-- Quiz Configuration -->
+        <div class="config-block">
+          <div class="config-group">
+            <label class="config-label">CEFR Level</label>
+            <div class="pill-row" id="level-pills" role="radiogroup" aria-label="Select CEFR level">
+              <button class="pill active" data-level="ALL" type="button">All</button>
+              <button class="pill" data-level="A1" type="button">A1</button>
+              <button class="pill" data-level="A2" type="button">A2</button>
+              <button class="pill" data-level="B1" type="button">B1</button>
+              <button class="pill" data-level="B2" type="button">B2</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">Quiz Mode</label>
+            <div class="mode-grid" id="mode-grid" role="radiogroup" aria-label="Select quiz mode">
+              <button class="mode-card active" data-mode="smart" type="button">
+                <span class="mode-title">Smart Mix</span>
+                <span class="mode-desc">Enki-style adaptive blend</span>
+              </button>
+              <button class="mode-card" data-mode="meaning" type="button">
+                <span class="mode-title">Meaning</span>
+                <span class="mode-desc">PL ⇄ EN quick picker</span>
+              </button>
+              <button class="mode-card" data-mode="fill_blank" type="button">
+                <span class="mode-title">Fill Blank</span>
+                <span class="mode-desc">Words in real sentences</span>
+              </button>
+              <button class="mode-card" data-mode="synonym" type="button">
+                <span class="mode-title">Synonyms</span>
+                <span class="mode-desc">Closest Polish match</span>
+              </button>
+              <button class="mode-card" data-mode="type_pl" type="button">
+                <span class="mode-title">Type Polish</span>
+                <span class="mode-desc">Active recall + ą ć ę ł</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">Session Length</label>
+            <div class="pill-row" id="length-pills" role="radiogroup" aria-label="Session length">
+              <button class="pill" data-count="5" type="button">5 · Quick</button>
+              <button class="pill active" data-count="10" type="button">10 · Daily</button>
+              <button class="pill" data-count="15" type="button">15 · Deep</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVE QUIZ VIEW -->
+      <section class="view quiz-view" id="view-quiz" aria-label="Active Quiz">
+        <div class="quiz-header">
+          <button class="icon-btn" id="btn-exit-quiz" type="button" aria-label="Exit quiz">✕</button>
+          <div class="quiz-progress-track" aria-label="Quiz progress">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+          <div class="quiz-score-pill">
+            <span id="quiz-score">0</span> pts
+          </div>
+        </div>
+
+        <div class="quiz-meta-row">
+          <span class="badge" id="quiz-level-badge">A1</span>
+          <span class="quiz-counter" id="quiz-counter">1 / 10</span>
+          <span class="combo-pill hidden" id="quiz-combo">🔥 2x</span>
+        </div>
+
+        <div class="quiz-card" id="quiz-card">
+          <p class="quiz-prompt-label" id="quiz-prompt-label">Pick the English meaning</p>
+          <div class="quiz-prompt-row">
+            <h2 class="quiz-prompt-main" id="quiz-prompt-main">dzień</h2>
+            <button class="speak-btn hidden" id="btn-speak" type="button" aria-label="Listen to Polish pronunciation" title="Listen">
+              🔊
+            </button>
+          </div>
+          <p class="quiz-prompt-sub" id="quiz-prompt-sub">noun · A1</p>
+
+          <!-- Multiple Choice Options -->
+          <div class="options-list" id="options-list"></div>
+
+          <!-- Typing Input Mode -->
+          <div class="type-area hidden" id="type-area">
+            <div class="type-input-wrap">
+              <input
+                type="text"
+                id="type-input"
+                class="type-input"
+                placeholder="Type Polish word…"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <button class="btn-hint" id="btn-type-hint" type="button">Hint</button>
+            </div>
+            <p class="type-hint-text hidden" id="type-hint-text"></p>
+            <div class="diacritic-bar" id="diacritic-bar" aria-label="Polish diacritic keys">
+              <button type="button" data-char="ą">ą</button>
+              <button type="button" data-char="ć">ć</button>
+              <button type="button" data-char="ę">ę</button>
+              <button type="button" data-char="ł">ł</button>
+              <button type="button" data-char="ń">ń</button>
+              <button type="button" data-char="ó">ó</button>
+              <button type="button" data-char="ś">ś</button>
+              <button type="button" data-char="ź">ź</button>
+              <button type="button" data-char="ż">ż</button>
+            </div>
+            <button class="btn-primary" id="btn-submit-type" type="button">Check Answer</button>
+          </div>
+        </div>
+
+        <!-- Instant Feedback Sheet -->
+        <div class="feedback-sheet hidden" id="feedback-sheet" aria-live="polite">
+          <div class="feedback-header">
+            <span class="feedback-status" id="feedback-status">Correct!</span>
+            <span class="feedback-interval" id="feedback-interval">Next review in 1 day</span>
+          </div>
+          <p class="feedback-warning hidden" id="feedback-warning"></p>
+          <div class="feedback-word-row">
+            <div>
+              <strong class="feedback-pl" id="feedback-pl"></strong>
+              <span class="feedback-en" id="feedback-en"></span>
+            </div>
+            <button class="speak-btn speak-btn-sm" id="btn-speak-feedback" type="button" aria-label="Pronounce word">🔊</button>
+          </div>
+          <p class="feedback-grammar hidden" id="feedback-grammar"></p>
+          <div class="feedback-example hidden" id="feedback-example">
+            <p class="ex-pl" id="feedback-ex-pl"></p>
+            <p class="ex-en" id="feedback-ex-en"></p>
+          </div>
+          <p class="feedback-syns hidden" id="feedback-syns"></p>
+          <button class="btn-primary" id="btn-next-question" type="button">Continue</button>
+        </div>
+      </section>
+
+      <!-- QUIZ SUMMARY VIEW -->
+      <section class="view" id="view-summary" aria-label="Quiz Summary">
+        <div class="summary-card">
+          <p class="eyebrow">Session Complete</p>
+          <h2 class="summary-title" id="summary-title">Świetna robota!</h2>
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <span class="summary-val" id="sum-accuracy">100%</span>
+              <span class="summary-lbl">Accuracy</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-val" id="sum-score">120</span>
+              <span class="summary-lbl">Score</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-val" id="sum-xp">+100</span>
+              <span class="summary-lbl">XP Earned</span>
+            </div>
+          </div>
+
+          <div class="summary-missed hidden" id="summary-missed">
+            <h3>Words to reinforce</h3>
+            <ul id="summary-missed-list"></ul>
+          </div>
+
+          <div class="summary-actions">
+            <button class="btn-primary" id="btn-summary-again" type="button">Start Another Quiz</button>
+            <button class="btn-secondary" id="btn-summary-home" type="button">Back to Practice</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LEXICON BROWSER -->
+      <section class="view" id="view-lexicon" aria-label="Lexicon">
+        <div class="lexicon-top">
+          <div class="search-row">
+            <input
+              type="search"
+              id="lexicon-search"
+              class="search-input"
+              placeholder="Search Polish, English, or synonym…"
+              aria-label="Search vocabulary"
+            />
+            <button class="btn-add-word" id="btn-open-add-word" type="button">+ Add</button>
+          </div>
+          <div class="filter-scroll">
+            <div class="pill-row pill-row-compact" id="lex-level-pills">
+              <button class="pill active" data-level="ALL" type="button">All</button>
+              <button class="pill" data-level="A1" type="button">A1</button>
+              <button class="pill" data-level="A2" type="button">A2</button>
+              <button class="pill" data-level="B1" type="button">B1</button>
+              <button class="pill" data-level="B2" type="button">B2</button>
+            </div>
+            <select id="lex-status-select" class="status-select" aria-label="Filter by mastery status">
+              <option value="all">All Status</option>
+              <option value="struggling">Struggling</option>
+              <option value="learning">Learning</option>
+              <option value="mastered">Mastered</option>
+              <option value="new">New</option>
+              <option value="custom">My Custom Words</option>
+            </select>
+          </div>
+          <p class="lexicon-count" id="lexicon-count">Loading words…</p>
+        </div>
+
+        <div class="word-list" id="word-list"></div>
+        <button class="btn-secondary hidden" id="btn-lexicon-more" type="button" style="margin-top:12px">
+          Load More Words
+        </button>
+      </section>
+
+      <!-- TAB 3: PROGRESS & SETTINGS -->
+      <section class="view" id="view-progress" aria-label="Progress">
+        <div class="progress-overview-grid">
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prog-accuracy">0%</span>
+            <span class="stat-tile-lbl">Accuracy</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prog-streak">0d</span>
+            <span class="stat-tile-lbl">Best Streak</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prog-seen">0</span>
+            <span class="stat-tile-lbl">Studied</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prog-answers">0</span>
+            <span class="stat-tile-lbl">Reviews</span>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">Mastery by CEFR Level</h2>
+          <div class="cefr-bars" id="cefr-bars"></div>
+        </div>
+
+        <div class="section-card" id="weak-section">
+          <div class="section-header-row">
+            <h2 class="section-title">Needs Attention</h2>
+            <button class="btn-inline" id="btn-prog-drill-weak" type="button">Drill All</button>
+          </div>
+          <div class="weak-list" id="weak-list"></div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">Recent Sessions</h2>
+          <div class="session-list" id="session-list"></div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">Settings & Backup</h2>
+          <div class="setting-row">
+            <div>
+              <p class="setting-name">Daily Goal</p>
+              <p class="setting-desc">Target questions per day</p>
+            </div>
+            <select id="daily-goal-select" class="status-select" aria-label="Daily goal">
+              <option value="10">10 / day</option>
+              <option value="15">15 / day</option>
+              <option value="20">20 / day</option>
+              <option value="30">30 / day</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <p class="setting-name">Export Backup</p>
+              <p class="setting-desc">Download progress & custom words (JSON)</p>
+            </div>
+            <a href="/api/export" class="btn-secondary btn-sm" download="slowo-backup.json">Export</a>
+          </div>
+          <div class="setting-row">
+            <div>
+              <p class="setting-name">Download Project (.zip)</p>
+              <p class="setting-desc">Full Docker + source bundle for Mac / Pi</p>
+            </div>
+            <a href="/api/download-source" class="btn-secondary btn-sm" download="slowo.zip">Download</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="practice" type="button">
+        <span class="nav-icon" aria-hidden="true">✦</span>
+        <span>Practice</span>
+      </button>
+      <button class="nav-btn" data-tab="lexicon" type="button">
+        <span class="nav-icon" aria-hidden="true">▤</span>
+        <span>Lexicon</span>
+      </button>
+      <button class="nav-btn" data-tab="progress" type="button">
+        <span class="nav-icon" aria-hidden="true">◔</span>
+        <span>Progress</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Word Detail Modal -->
+  <div class="modal-backdrop hidden" id="word-modal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span class="badge" id="modal-level">A1</span>
+        <button class="icon-btn" id="btn-close-word-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-word-top">
+        <h2 class="modal-pl" id="modal-pl"></h2>
+        <button class="speak-btn" id="btn-modal-speak" type="button" aria-label="Pronounce">🔊</button>
+      </div>
+      <p class="modal-en" id="modal-en"></p>
+      <p class="modal-meta" id="modal-meta"></p>
+      <div class="modal-example" id="modal-example">
+        <p class="ex-pl" id="modal-ex-pl"></p>
+        <p class="ex-en" id="modal-ex-en"></p>
+      </div>
+      <p class="modal-syns" id="modal-syns"></p>
+      <div class="modal-srs-bar" id="modal-srs-bar"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary btn-sm" id="btn-reset-word" type="button">Reset Progress</button>
+        <button class="btn-danger btn-sm hidden" id="btn-delete-word" type="button">Delete Custom Word</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Word Modal -->
+  <div class="modal-backdrop hidden" id="add-word-modal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title">Add Polish Word</h2>
+        <button class="icon-btn" id="btn-close-add-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="add-word-form" class="add-form">
+        <div class="form-field">
+          <label for="in-polish">Polish word *</label>
+          <input id="in-polish" name="polish" required placeholder="e.g. niecierpliwy" />
+        </div>
+        <div class="form-field">
+          <label for="in-english">English meaning *</label>
+          <input id="in-english" name="english" required placeholder="e.g. impatient" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="in-level">Level</label>
+            <select id="in-level" name="level">
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1" selected>B1</option>
+              <option value="B2">B2</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="in-pos">Part of speech</label>
+            <select id="in-pos" name="pos">
+              <option value="noun">noun</option>
+              <option value="verb">verb</option>
+              <option value="adjective">adjective</option>
+              <option value="adverb">adverb</option>
+              <option value="phrase">phrase</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="in-grammar">Grammar note (optional)</label>
+          <input id="in-grammar" name="grammar_note" placeholder="e.g. impf. / pf. or gender" />
+        </div>
+        <div class="form-field">
+          <label for="in-ex-pl">Example sentence in Polish (optional)</label>
+          <input id="in-ex-pl" name="example_pl" placeholder="e.g. Jestem zbyt niecierpliwy." />
+        </div>
+        <div class="form-field">
+          <label for="in-ex-en">Example translation (optional)</label>
+          <input id="in-ex-en" name="example_en" placeholder="e.g. I am too impatient." />
+        </div>
+        <div class="form-field">
+          <label for="in-syns">Polish synonyms, comma-separated (optional)</label>
+          <input id="in-syns" name="synonyms" placeholder="e.g. nerwowy, porywczy" />
+        </div>
+        <p class="form-error hidden" id="add-word-error"></p>
+        <button class="btn-primary" type="submit">Save to Lexicon</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
